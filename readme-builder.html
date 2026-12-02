@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ProfileForge – GitHub README builder</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{--bg:#f6f7f9;--panel:#fff;--ink:#16181d;--mute:#667085;--line:#e3e6eb;--acc:#2457d6;--acc-ink:#fff;--soft:#eef2fd;--code:#f0f2f5;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1115;--panel:#171a21;--ink:#e8eaee;--mute:#98a1b0;--line:#2a2f3a;--acc:#6b93ff;--acc-ink:#0b1020;--soft:#1c2438;--code:#1d212a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1115;--panel:#171a21;--ink:#e8eaee;--mute:#98a1b0;--line:#2a2f3a;--acc:#6b93ff;--acc-ink:#0b1020;--soft:#1c2438;--code:#1d212a;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans",system-ui,sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 24px;border-bottom:1px solid var(--line);background:var(--panel)}
+h1{font-size:18px;margin:0;font-weight:600;letter-spacing:-.01em}
+h1 small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+h2{font-size:14px;margin:0 0 10px;font-weight:600}
+.app{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;padding:20px 24px;max-width:1400px;margin:0 auto}
+@media(max-width:900px){.app{grid-template-columns:1fr;padding:14px}}
+.col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
+input[type=text],textarea,select{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit}
+textarea{resize:vertical;min-height:70px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:520px){.row{grid-template-columns:1fr}}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:7px 12px;border-radius:6px}
+button:hover{border-color:var(--acc)}
+button.primary{background:var(--acc);color:var(--acc-ink);border-color:var(--acc);font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:4px 10px 4px 5px;border:1px solid var(--line);border-radius:999px;background:var(--panel);cursor:grab;font-size:13px;user-select:none}
+.chip:hover{border-color:var(--acc)}
+.dot{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;color:#fff;font:500 9px "JetBrains Mono",monospace}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.tabs button.on{background:var(--soft);border-color:var(--acc);color:var(--acc)}
+.drop{min-height:84px;border:2px dashed var(--line);border-radius:8px;padding:10px;transition:.15s}
+.drop.over{border-color:var(--acc);background:var(--soft)}
+.drop .empty{color:var(--mute);font-size:13px;padding:8px}
+.sel{display:inline-flex;align-items:center;gap:6px;padding:3px 6px 3px 4px;border-radius:8px;background:var(--code);cursor:grab;font-size:13px;margin:3px}
+.sel.dragover{outline:2px solid var(--acc)}
+.sel b{cursor:pointer;color:var(--mute);font-weight:400;padding:0 3px}
+.sug{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:13px}
+.sug:first-of-type{border-top:0}
+.sug span{color:var(--mute)}
+.toggles label{display:flex;gap:8px;align-items:center;color:var(--ink);margin:6px 0;font-size:14px}
+.sticky{position:sticky;top:12px}
+.out{min-height:300px;max-height:calc(100vh - 170px);overflow:auto}
+#md{width:100%;min-height:420px;font:12.5px/1.55 "JetBrains Mono",monospace;background:var(--code);border:0;white-space:pre}
+.pv{padding:8px 4px;color:var(--ink)}
+.pv h1{font-size:26px;border-bottom:1px solid var(--line);padding-bottom:8px;margin:0 0 12px}
+.pv h2{font-size:20px;border-bottom:1px solid var(--line);padding-bottom:6px;margin:20px 0 10px}
+.pv p{margin:8px 0}.pv ul{padding-left:22px;margin:6px 0}
+.pv .ctr{text-align:center}
+.pv a{color:var(--acc)}
+.badge{display:inline-flex;margin:2px;border-radius:4px;overflow:hidden;font:600 11px "JetBrains Mono",monospace;color:#fff}
+.badge i{font-style:normal;padding:4px 7px;background:#555}.badge u{text-decoration:none;padding:4px 7px}
+.tile{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:10px;color:#fff;font:600 13px "JetBrains Mono",monospace;margin:3px}
+.note{color:var(--mute);font-size:12.5px;margin:8px 0 0}
+.tpls{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.tpl{text-align:left;padding:10px 12px;display:flex;flex-direction:column;gap:2px;line-height:1.3}
+.tpl b{font-weight:600;font-size:14px}.tpl span{color:var(--mute);font-size:12.5px}
+.tpl .sw{display:flex;gap:3px;margin-top:6px}.tpl .sw i{width:14px;height:14px;border-radius:4px}
+.toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:6px;opacity:0;pointer-events:none;transition:.2s}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<header>
+  <h1>ProfileForge<small>Build a GitHub profile README in minutes</small></h1>
+  <div style="display:flex;gap:8px"><button id="theme">Theme</button><button id="reset">Start over</button></div>
+</header>
+<div class="app">
+  <div class="col">
+    <div class="card">
+      <h2>Start from a template</h2>
+      <div class="tpls" id="tpls"></div>
+      <p class="note">Loads example content you can edit. It replaces what you've typed so far.</p>
+    </div>
+    <div class="card">
+      <h2>About you</h2>
+      <div class="row"><div><label for="name">Name</label><input type="text" id="name" placeholder="Aarav Sharma"></div>
+      <div><label for="user">GitHub username</label><input type="text" id="user" placeholder="aarav-dev"></div></div>
+      <label for="role">What do you do?</label>
+      <select id="role"><option value="">Choose a focus…</option><option value="frontend">Frontend developer</option><option value="backend">Backend developer</option><option value="fullstack">Full-stack developer</option><option value="data">Data / ML engineer</option><option value="devops">DevOps / Cloud engineer</option><option value="mobile">Mobile developer</option><option value="student">Student / learner</option></select>
+      <label for="tag">Tagline</label><input type="text" id="tag" placeholder="Building fast, accessible web apps">
+      <label for="about">About</label><textarea id="about" placeholder="A few sentences about what you build and care about."></textarea>
+      <div class="row"><div><label for="work">Currently working on</label><input type="text" id="work"></div>
+      <div><label for="learn">Currently learning</label><input type="text" id="learn"></div></div>
+      <div class="row"><div><label for="ask">Ask me about</label><input type="text" id="ask"></div>
+      <div><label for="fun">Fun fact</label><input type="text" id="fun"></div></div>
+    </div>
+    <div class="card" id="sugCard" hidden>
+      <h2>Suggestions for you</h2><div id="sug"></div>
+      <p class="note">Pick a focus above and these update. One click fills the field or adds the tools.</p>
+    </div>
+    <div class="card">
+      <h2>Tech stack</h2>
+      <div class="drop" id="drop" aria-label="Your stack"></div>
+      <p class="note">Drag logos from below into the box, or click them. Drag items inside the box to reorder.</p>
+      <input type="text" id="q" placeholder="Search tools (react, docker, python…)" style="margin-top:10px">
+      <div class="tabs" id="tabs" style="margin-top:10px"></div>
+      <div class="chips" id="lib"></div>
+    </div>
+    <div class="card">
+      <h2>Links &amp; extras</h2>
+      <div class="row"><div><label for="li">LinkedIn username</label><input type="text" id="li"></div>
+      <div><label for="tw">X / Twitter username</label><input type="text" id="tw"></div></div>
+      <div class="row"><div><label for="site">Website URL</label><input type="text" id="site" placeholder="https://"></div>
+      <div><label for="mail">Email</label><input type="text" id="mail"></div></div>
+      <div class="toggles" style="margin-top:10px">
+        <label><input type="checkbox" id="views" checked> Profile views counter</label>
+        <label><input type="checkbox" id="stats" checked> GitHub stats card</label>
+        <label><input type="checkbox" id="langs"> Top languages card</label>
+        <label><input type="checkbox" id="streak"> Contribution streak</label>
+      </div>
+      <p class="note">Stats cards need your username and load once the README is on GitHub.</p>
+    </div>
+  </div>
+  <div class="col"><div class="sticky card">
+    <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+      <div class="tabs" style="margin:0"><button id="tPv" class="on">Preview</button><button id="tMd">Markdown</button></div>
+      <div style="display:flex;gap:6px"><button id="copy" class="primary">Copy README</button><button id="dl">Download</button></div>
+    </div>
+    <div class="out"><div class="pv" id="pv"></div><textarea id="md" hidden spellcheck="false"></textarea></div>
+    <p class="note">Create a repo named exactly like your username, add this as README.md, and it appears on your profile.</p>
+  </div></div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const T=[
+["js","JavaScript","Languages","#c9a400"],["ts","TypeScript","Languages","#3178c6"],["py","Python","Languages","#3776ab"],["java","Java","Languages","#e76f00"],["cpp","C++","Languages","#00599c"],["c","C","Languages","#5c6bc0"],["cs","C#","Languages","#7b3fa0"],["go","Go","Languages","#00a7c7"],["rust","Rust","Languages","#b7410e"],["php","PHP","Languages","#777bb4"],["ruby","Ruby","Languages","#cc342d"],["kotlin","Kotlin","Languages","#7f52ff"],["swift","Swift","Languages","#f05138"],["dart","Dart","Languages","#0175c2"],["r","R","Languages","#276dc3"],["scala","Scala","Languages","#dc322f"],["bash","Bash","Languages","#4eaa25"],
+["html","HTML","Frontend","#e34f26"],["css","CSS","Frontend","#1572b6"],["react","React","Frontend","#1c9fc4"],["vue","Vue","Frontend","#41b883"],["angular","Angular","Frontend","#dd0031"],["svelte","Svelte","Frontend","#ff3e00"],["nextjs","Next.js","Frontend","#222"],["tailwind","Tailwind","Frontend","#06b6d4"],["bootstrap","Bootstrap","Frontend","#7952b3"],["sass","Sass","Frontend","#cc6699"],["vite","Vite","Frontend","#8b5cf6"],["webpack","Webpack","Frontend","#2b8fbf"],
+["nodejs","Node.js","Backend","#3c873a"],["express","Express","Backend","#444"],["django","Django","Backend","#0c4b33"],["flask","Flask","Backend","#333"],["fastapi","FastAPI","Backend","#009688"],["spring","Spring","Backend","#6db33f"],["laravel","Laravel","Backend","#ff2d20"],["dotnet",".NET","Backend","#512bd4"],["graphql","GraphQL","Backend","#e10098"],
+["mongodb","MongoDB","Databases","#47a248"],["postgres","PostgreSQL","Databases","#336791"],["mysql","MySQL","Databases","#00758f"],["redis","Redis","Databases","#dc382d"],["sqlite","SQLite","Databases","#0f80cc"],["firebase","Firebase","Databases","#f5a000"],["supabase","Supabase","Databases","#3ecf8e"],["prisma","Prisma","Databases","#2d3748"],
+["docker","Docker","DevOps & Cloud","#2496ed"],["kubernetes","Kubernetes","DevOps & Cloud","#326ce5"],["aws","AWS","DevOps & Cloud","#e68a00"],["azure","Azure","DevOps & Cloud","#0078d4"],["gcp","GCP","DevOps & Cloud","#4285f4"],["terraform","Terraform","DevOps & Cloud","#7b42bc"],["githubactions","GH Actions","DevOps & Cloud","#2088ff"],["jenkins","Jenkins","DevOps & Cloud","#d33833"],["linux","Linux","DevOps & Cloud","#333"],["nginx","Nginx","DevOps & Cloud","#009639"],["vercel","Vercel","DevOps & Cloud","#111"],
+["tensorflow","TensorFlow","Data & ML","#ff6f00"],["pytorch","PyTorch","Data & ML","#ee4c2c"],["numpy","NumPy","Data & ML","#4d77cf"],["pandas","Pandas","Data & ML","#150458"],["opencv","OpenCV","Data & ML","#5c3ee8"],
+["flutter","Flutter","Mobile","#02569b"],["androidstudio","Android Studio","Mobile","#3ddc84"],["git","Git","Tools","#f05032"],["github","GitHub","Tools","#24292f"],["vscode","VS Code","Tools","#007acc"],["figma","Figma","Tools","#a259ff"],["postman","Postman","Tools","#ff6c37"],["jest","Jest","Tools","#c21325"]
+];
+const BY=Object.fromEntries(T.map(t=>[t[0],t]));
+const CATS=["All",...new Set(T.map(t=>t[2]))];
+const ROLES={
+frontend:{stack:["html","css","js","ts","react","tailwind","vite","git","figma"],tag:"Frontend developer crafting fast, accessible interfaces",about:"I build responsive, accessible web interfaces and care about performance, clean components and good design systems.",ask:"React, CSS, web accessibility",learn:"Web performance and design systems"},
+backend:{stack:["py","go","nodejs","postgres","redis","docker","aws","git","linux"],tag:"Backend developer building reliable APIs and services",about:"I design and ship APIs and services that are fast, observable and easy to maintain.",ask:"API design, databases, system design",learn:"Distributed systems"},
+fullstack:{stack:["js","ts","react","nextjs","nodejs","postgres","mongodb","docker","git"],tag:"Full-stack developer turning ideas into shipped products",about:"I work across the stack, from database to UI, and enjoy taking features from idea to production.",ask:"React, Node.js, product engineering",learn:"Cloud architecture"},
+data:{stack:["py","r","pandas","numpy","pytorch","tensorflow","postgres","docker","git"],tag:"Data and ML engineer making data useful",about:"I turn messy data into models and dashboards that people can trust and act on.",ask:"Python, machine learning, data pipelines",learn:"MLOps and LLM applications"},
+devops:{stack:["linux","bash","docker","kubernetes","terraform","aws","githubactions","git","py"],tag:"DevOps engineer automating delivery and infrastructure",about:"I automate infrastructure and delivery so teams can ship safely and often.",ask:"CI/CD, Kubernetes, infrastructure as code",learn:"Platform engineering and observability"},
+mobile:{stack:["kotlin","swift","dart","flutter","androidstudio","firebase","git","figma"],tag:"Mobile developer building smooth native and cross-platform apps",about:"I build mobile apps that feel fast and natural on every device.",ask:"Flutter, Android, mobile UX",learn:"Jetpack Compose and SwiftUI"},
+student:{stack:["py","java","cpp","html","css","js","git","github","vscode"],tag:"Student developer learning in public",about:"I'm learning to code by building projects and sharing what I figure out along the way.",ask:"Learning to code, beginner projects",learn:"Data structures and algorithms"}
+};
+const F=["name","user","role","tag","about","work","learn","ask","fun","li","tw","site","mail"];
+const C=["views","stats","langs","streak"];
+let state={stack:[],cat:"All",view:"pv"};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function val(id){return $(id).value.trim()}
+function save(){try{const d={stack:state.stack};F.forEach(f=>d[f]=$(f).value);C.forEach(c=>d[c]=$(c).checked);localStorage.setItem("pf1",JSON.stringify(d))}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem("pf1")||"null");if(!d)return;F.forEach(f=>{if(d[f]!=null)$(f).value=d[f]});C.forEach(c=>{if(d[c]!=null)$(c).checked=d[c]});state.stack=(d.stack||[]).filter(i=>BY[i])}catch(e){}}
+function dot(t,sz){return `<span class="dot" style="background:${t[3]}">${esc(t[1].slice(0,2))}</span>`}
+function renderLib(){
+  $("tabs").innerHTML=CATS.map(c=>`<button class="${c===state.cat?"on":""}" data-c="${c}">${c}</button>`).join("");
+  const q=val("q").toLowerCase();
+  const list=T.filter(t=>(state.cat==="All"||t[2]===state.cat)&&(!q||t[1].toLowerCase().includes(q)||t[0].includes(q))&&!state.stack.includes(t[0]));
+  $("lib").innerHTML=list.length?list.map(t=>`<span class="chip" draggable="true" data-id="${t[0]}" tabindex="0">${dot(t)}${esc(t[1])}</span>`).join(""):'<span class="note">No tools match. Try another search.</span>';
+}
+function renderStack(){
+  $("drop").innerHTML=state.stack.length?state.stack.map(i=>`<span class="sel" draggable="true" data-id="${i}">${dot(BY[i])}${esc(BY[i][1])}<b data-x="${i}" title="Remove" role="button" aria-label="Remove ${esc(BY[i][1])}">×</b></span>`).join(""):'<div class="empty">Drop logos here to build your stack.</div>';
+}
+function renderSug(){
+  const r=ROLES[$("role").value];$("sugCard").hidden=!r;if(!r)return;
+  const rows=[];
+  const missing=r.stack.filter(i=>!state.stack.includes(i));
+  rows.push(`<div class="sug"><div><b>Add the usual tools</b><br><span>${missing.length?missing.map(i=>BY[i][1]).join(", "):"You already have the usual stack."}</span></div>${missing.length?'<button data-s="stack">Add all</button>':""}</div>`);
+  [["tag","Tagline",r.tag],["about","About",r.about],["ask","Ask me about",r.ask],["learn","Currently learning",r.learn]].forEach(([k,l,v])=>{
+    if(val(k)!==v)rows.push(`<div class="sug"><div><b>${l}</b><br><span>${esc(v)}</span></div><button data-s="${k}">Use</button></div>`)});
+  if(state.stack.length>0&&state.stack.length<5)rows.push(`<div class="sug"><div><b>Add a few more</b><br><span>Profiles with 6–12 tools read best.</span></div></div>`);
+  if(state.stack.length>14)rows.push(`<div class="sug"><div><b>Trim your stack</b><br><span>Over 14 logos gets noisy. Keep what you want to be hired or asked for.</span></div></div>`);
+  if(!val("work"))rows.push(`<div class="sug"><div><b>Add what you're working on</b><br><span>Visitors can see what to collaborate on.</span></div></div>`);
+  $("sug").innerHTML=rows.join("");
+}
+function md(){
+  const u=val("user"),n=val("name")||"there",L=[];
+  L.push(`<h1 align="center">Hi 👋, I'm ${n}</h1>`);
+  if(val("tag"))L.push(`<h3 align="center">${val("tag")}</h3>`);
+  const soc=[];
+  if(val("li"))soc.push(`<a href="https://linkedin.com/in/${val("li")}"><img src="https://img.shields.io/badge/LinkedIn-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white" alt="LinkedIn"></a>`);
+  if(val("tw"))soc.push(`<a href="https://x.com/${val("tw")}"><img src="https://img.shields.io/badge/X-000000?style=for-the-badge&logo=x&logoColor=white" alt="X"></a>`);
+  if(val("site"))soc.push(`<a href="${val("site")}"><img src="https://img.shields.io/badge/Website-2457d6?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Website"></a>`);
+  if(val("mail"))soc.push(`<a href="mailto:${val("mail")}"><img src="https://img.shields.io/badge/Email-D14836?style=for-the-badge&logo=gmail&logoColor=white" alt="Email"></a>`);
+  if(soc.length)L.push(`<p align="center">\n  ${soc.join("\n  ")}\n</p>`);
+  if(val("about"))L.push(`### About me\n${val("about")}`);
+  const b=[];
+  if(val("work"))b.push(`- 🔭 I'm currently working on **${val("work")}**`);
+  if(val("learn"))b.push(`- 🌱 I'm currently learning **${val("learn")}**`);
+  if(val("ask"))b.push(`- 💬 Ask me about **${val("ask")}**`);
+  if(val("fun"))b.push(`- ⚡ Fun fact: ${val("fun")}`);
+  if(b.length)L.push(b.join("\n"));
+  if(state.stack.length)L.push(`### Tech stack\n<p>\n  <img src="https://skillicons.dev/icons?i=${state.stack.join(",")}" alt="Tech stack">\n</p>`);
+  if(u){
+    const st=[];
+    if($("stats").checked)st.push(`<img height="165" src="https://github-readme-stats.vercel.app/api?username=${u}&show_icons=true&hide_border=true" alt="GitHub stats">`);
+    if($("langs").checked)st.push(`<img height="165" src="https://github-readme-stats.vercel.app/api/top-langs/?username=${u}&layout=compact&hide_border=true" alt="Top languages">`);
+    if(st.length)L.push(`### GitHub stats\n<p>\n  ${st.join("\n  ")}\n</p>`);
+    if($("streak").checked)L.push(`<p>\n  <img src="https://streak-stats.demolab.com/?user=${u}&hide_border=true" alt="Streak">\n</p>`);
+    if($("views").checked)L.push(`<p align="center">\n  <img src="https://komarev.com/ghpvc/?username=${u}&label=Profile+views&style=flat-square" alt="Profile views">\n</p>`);
+  }
+  return L.join("\n\n")+"\n";
+}
+function preview(){
+  const u=val("user"),n=esc(val("name")||"there"),h=[];
+  h.push(`<h1 class="ctr">Hi 👋, I'm ${n}</h1>`);
+  if(val("tag"))h.push(`<p class="ctr"><b>${esc(val("tag"))}</b></p>`);
+  const soc=[["li","LinkedIn","#0a66c2"],["tw","X","#000"],["site","Website","#2457d6"],["mail","Email","#d14836"]].filter(s=>val(s[0]));
+  if(soc.length)h.push(`<p class="ctr">${soc.map(s=>`<span class="badge" style="background:${s[2]};padding:6px 12px;font-size:12px">${s[1]}</span>`).join("")}</p>`);
+  if(val("about"))h.push(`<h2>About me</h2><p>${esc(val("about"))}</p>`);
+  const b=[["🔭","I'm currently working on","work"],["🌱","I'm currently learning","learn"],["💬","Ask me about","ask"]].filter(x=>val(x[2])).map(x=>`<li>${x[0]} ${x[1]} <b>${esc(val(x[2]))}</b></li>`);
+  if(val("fun"))b.push(`<li>⚡ Fun fact: ${esc(val("fun"))}</li>`);
+  if(b.length)h.push(`<ul style="list-style:none;padding:0">${b.join("")}</ul>`);
+  if(state.stack.length)h.push(`<h2>Tech stack</h2><p>${state.stack.map(i=>`<span class="tile" style="background:${BY[i][3]}" title="${esc(BY[i][1])}">${esc(BY[i][1].slice(0,2))}</span>`).join("")}</p><p class="note">Preview uses colour tiles. On GitHub these show as real logos.</p>`);
+  const ex=[];
+  if(u){if($("stats").checked)ex.push("GitHub stats");if($("langs").checked)ex.push("Top languages");if($("streak").checked)ex.push("Contribution streak");if($("views").checked)ex.push("Profile views")}
+  if(ex.length)h.push(`<h2>GitHub stats</h2><p>${ex.map(e=>`<span class="badge"><i>${e}</i><u style="background:var(--acc)">${esc(u)}</u></span>`).join("")}</p>`);
+  else if(!u)h.push(`<p class="note">Add your GitHub username to include stats cards.</p>`);
+  $("pv").innerHTML=h.join("");
+}
+function update(){const m=md();$("md").value=m;preview();renderSug();renderStack();renderLib();save()}
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),1600)}
+function add(id,at){if(!BY[id])return;const i=state.stack.indexOf(id);if(i>-1)state.stack.splice(i,1);if(at==null||at>state.stack.length)at=state.stack.length;state.stack.splice(at,0,id);update()}
+const TPL=[
+{n:"Frontend creator",d:"UI, design systems, accessibility",role:"frontend",f:{name:"Maya Chen",user:"mayachen",tag:"Frontend developer crafting fast, accessible interfaces",about:"I build responsive web interfaces and design systems. I care about performance budgets, keyboard navigation and details that make an app feel finished.",work:"An open-source React component library",learn:"View Transitions and WebGPU",ask:"React, CSS, web accessibility",fun:"I can name any font from a screenshot",li:"mayachen",tw:"mayachen",site:"https://mayachen.dev",mail:"maya@mayachen.dev"},s:["html","css","js","ts","react","nextjs","tailwind","vite","figma","git"],c:[1,1,0,0]},
+{n:"Backend engineer",d:"APIs, databases, reliability",role:"backend",f:{name:"Daniel Okafor",user:"dokafor",tag:"Backend engineer building reliable APIs and services",about:"I design APIs and data models that stay fast as they grow. I enjoy profiling slow queries, writing clear docs and making systems easy to debug.",work:"A rate-limiting service written in Go",learn:"Distributed tracing",ask:"API design, PostgreSQL, system design",fun:"My first program was a text adventure in BASIC",li:"dokafor",tw:"",site:"",mail:""},s:["go","py","nodejs","fastapi","postgres","redis","docker","aws","linux","git"],c:[1,1,1,0]},
+{n:"Data & ML",d:"Models, pipelines, analysis",role:"data",f:{name:"Priya Nair",user:"priyanair",tag:"Data scientist turning messy data into decisions",about:"I work on forecasting and recommendation models, and on the pipelines that keep them fresh. I like explaining results to people who don't read code.",work:"A demand forecasting pipeline",learn:"LLM evaluation and MLOps",ask:"Python, statistics, machine learning",fun:"I plot everything, including my coffee intake",li:"priyanair",tw:"",site:"",mail:""},s:["py","r","pandas","numpy","pytorch","tensorflow","postgres","docker","jest"].filter(x=>x!=="jest").concat(["git"]),c:[1,1,1,1]},
+{n:"DevOps & cloud",d:"CI/CD, infrastructure, automation",role:"devops",f:{name:"Lucas Meyer",user:"lmeyer",tag:"DevOps engineer automating delivery and infrastructure",about:"I turn manual release steps into pipelines and infrastructure into code. My goal is that deploying is boring and rollbacks are quick.",work:"A Terraform module library for our team",learn:"Platform engineering and eBPF",ask:"CI/CD, Kubernetes, Terraform",fun:"I have never lost a production database",li:"lmeyer",tw:"",site:"",mail:""},s:["linux","bash","docker","kubernetes","terraform","aws","githubactions","nginx","py","git"],c:[1,0,0,0]},
+{n:"Student",d:"Learning in public, friendly",role:"student",f:{name:"Sam Rivera",user:"samrivera",tag:"Computer science student learning in public",about:"I'm in my second year and building projects to learn how software really works. I share notes and mistakes as I go.",work:"A budgeting app for students",learn:"Data structures and algorithms",ask:"Getting started with Python, study tips",fun:"I debug best at 2 a.m., and regret it at 8 a.m.",li:"",tw:"",site:"",mail:""},s:["py","java","cpp","html","css","js","git","github","vscode"],c:[1,1,0,0]},
+{n:"Minimal",d:"Short, clean, no extras",role:"",f:{name:"Alex Kim",user:"alexkim",tag:"Software developer",about:"I build useful things and write about what I learn.",work:"",learn:"",ask:"",fun:"",li:"",tw:"",site:"",mail:"alex@example.com"},s:["ts","py","git"],c:[0,0,0,0]}
+];
+$("tpls").innerHTML=TPL.map((t,i)=>`<button class="tpl" data-t="${i}"><b>${t.n}</b><span>${t.d}</span><div class="sw">${t.s.slice(0,5).map(x=>`<i style="background:${BY[x][3]}"></i>`).join("")}</div></button>`).join("");
+$("tpls").onclick=e=>{const b=e.target.closest("[data-t]");if(!b)return;const t=TPL[b.dataset.t];F.forEach(f=>$(f).value=f==="role"?t.role:(t.f[f]||""));C.forEach((c,i)=>$(c).checked=!!t.c[i]);state.stack=t.s.filter(x=>BY[x]);update();toast(t.n+" template loaded")};
+// events
+document.addEventListener("input",e=>{if(e.target.id==="q")renderLib();else update()});
+document.addEventListener("change",e=>{if(e.target.matches("input[type=checkbox],select"))update()});
+$("tabs").onclick=e=>{const c=e.target.dataset.c;if(c){state.cat=c;renderLib()}};
+$("lib").onclick=e=>{const c=e.target.closest(".chip");if(c)add(c.dataset.id)};
+$("lib").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){const c=e.target.closest(".chip");if(c){e.preventDefault();add(c.dataset.id)}}};
+$("drop").onclick=e=>{const x=e.target.dataset.x;if(x){state.stack=state.stack.filter(i=>i!==x);update()}};
+let dragId=null;
+document.addEventListener("dragstart",e=>{const c=e.target.closest&&e.target.closest("[data-id]");if(c){dragId=c.dataset.id;e.dataTransfer.setData("text/plain",dragId);e.dataTransfer.effectAllowed="move"}});
+document.addEventListener("dragend",()=>{dragId=null;$("drop").classList.remove("over");document.querySelectorAll(".dragover").forEach(x=>x.classList.remove("dragover"))});
+$("drop").addEventListener("dragover",e=>{e.preventDefault();$("drop").classList.add("over");document.querySelectorAll(".dragover").forEach(x=>x.classList.remove("dragover"));const s=e.target.closest(".sel");if(s&&s.dataset.id!==dragId)s.classList.add("dragover")});
+$("drop").addEventListener("dragleave",e=>{if(!$("drop").contains(e.relatedTarget))$("drop").classList.remove("over")});
+$("drop").addEventListener("drop",e=>{e.preventDefault();const id=dragId||e.dataTransfer.getData("text/plain");const s=e.target.closest(".sel");let at=null;
+  if(s){at=state.stack.indexOf(s.dataset.id);const from=state.stack.indexOf(id);if(from>-1&&from<at)at--;}
+  add(id,at)});
+$("sug").onclick=e=>{const k=e.target.dataset.s;if(!k)return;const r=ROLES[$("role").value];
+  if(k==="stack"){r.stack.forEach(i=>{if(!state.stack.includes(i))state.stack.push(i)});update()}else{$(k).value=r[k];update()}};
+$("tPv").onclick=()=>{$("pv").hidden=false;$("md").hidden=true;$("tPv").classList.add("on");$("tMd").classList.remove("on")};
+$("tMd").onclick=()=>{$("pv").hidden=true;$("md").hidden=false;$("tMd").classList.add("on");$("tPv").classList.remove("on")};
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText($("md").value);toast("README copied")}catch(e){$("tMd").click();$("md").select();toast("Press Ctrl/Cmd+C to copy")}};
+$("dl").onclick=()=>{try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([$("md").value],{type:"text/markdown"}));a.download="README.md";a.click()}catch(e){toast("Use Copy README instead")}};
+$("reset").onclick=()=>{if(!confirm("Clear everything and start over?"))return;F.forEach(f=>$(f).value="");C.forEach(c=>$(c).checked=c==="views"||c==="stats");state.stack=[];update()};
+$("theme").onclick=()=>{const r=document.documentElement;const d=r.dataset.theme==="dark"||(!r.dataset.theme&&matchMedia("(prefers-color-scheme:dark)").matches);r.dataset.theme=d?"light":"dark"};
+load();update();
+</script>
+</body>
+</html>
